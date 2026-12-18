@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory demand model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- Shared SVG helpers: a pencil wobble for chart lines and a hatch fill for bars -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5"/>
+      </filter>
+      <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="7" fill="#fff7b8"/>
+        <line x1="0" y1="0" x2="0" y2="7" stroke="#2f55c4" stroke-width="2.4"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <main>
+    <header>
+      <h1><span>Inventory demand model</span></h1>
+      <p class="lede">Pulls the Kaggle inventory dataset, trains a model on the column you choose, then predicts from values you enter.</p>
+    </header>
+
+    <section aria-labelledby="train-h">
+      <h2 id="train-h">Train</h2>
+      <p id="load-status" class="status" role="status">Downloading the dataset from Kaggle. The first run can take a minute.</p>
+
+      <div id="train-wrap" class="reveal" inert>
+        <div class="inner">
+          <div class="stack">
+            <p id="ds-meta" class="muted"></p>
+
+            <div class="field" id="file-field" hidden>
+              <label class="lab" for="file">Data file</label>
+              <select id="file"></select>
+            </div>
+
+            <div class="field">
+              <label class="lab" for="target">Column to predict</label>
+              <select id="target"></select>
+            </div>
+
+            <fieldset class="field">
+              <legend class="lab">Model</legend>
+              <div class="seg">
+                <input type="radio" name="model" id="m-rf" value="random_forest" checked>
+                <label for="m-rf">Random forest</label>
+                <input type="radio" name="model" id="m-gb" value="gradient_boosting">
+                <label for="m-gb">Gradient boosting</label>
+                <input type="radio" name="model" id="m-lin" value="linear">
+                <label for="m-lin">Linear</label>
+                <span class="thumb" aria-hidden="true"></span>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <span class="lab" id="chips-label">Columns used for training</span>
+              <p class="muted small">Tap a column to leave it out. Drop any column that would give the answer away.</p>
+              <div id="chips" class="chips" role="group" aria-labelledby="chips-label"></div>
+            </div>
+
+            <div>
+              <button id="train-btn" class="btn" type="button">Train model</button>
+              <p id="train-error" class="error" role="alert" hidden></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="results-wrap" class="reveal" inert>
+      <div class="inner">
+        <section aria-labelledby="results-h">
+          <h2 id="results-h">Results</h2>
+          <p id="task-line"></p>
+          <div id="metrics" class="metrics"></div>
+          <div id="charts" class="charts"></div>
+          <p id="train-note" class="muted small"></p>
+        </section>
+      </div>
+    </div>
+
+    <div id="predict-wrap" class="reveal" inert>
+      <div class="inner">
+        <section aria-labelledby="predict-h">
+          <h2 id="predict-h">Predict</h2>
+          <form id="predict-form" class="stack" novalidate>
+            <div id="fields" class="fields"></div>
+            <div>
+              <button id="predict-btn" class="btn" type="submit">Predict</button>
+              <p id="predict-error" class="error" role="alert" hidden></p>
+            </div>
+          </form>
+          <div id="answer-wrap" class="reveal" inert>
+            <div class="inner"><div id="answer" class="answer-box" aria-live="polite"></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
